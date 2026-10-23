@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NF Enterpriser — Handmade, Built to Live In</title>
+<!-- favicon is just an inline SVG monogram, saves us a separate asset -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220'%3E%3Crect x='4' y='4' width='212' height='212' rx='24' fill='%23211D19'/%3E%3Cg fill='%238B5A3C'%3E%3Crect x='104' y='30' width='12' height='26'/%3E%3Crect x='104' y='82' width='12' height='26'/%3E%3Crect x='104' y='134' width='12' height='26'/%3E%3C/g%3E%3Ctext x='60' y='140' text-anchor='middle' fill='%23F2EEE6' font-family='Georgia,serif' font-size='92' font-weight='600'%3EN%3C/text%3E%3Ctext x='160' y='140' text-anchor='middle' fill='%23F2EEE6' font-family='Georgia,serif' font-size='92' font-weight='600'%3EF%3C/text%3E%3C/svg%3E">
+<style>
+  /* color + font tokens — keep everything referencing these, don't hardcode hex elsewhere */
+  :root{
+    --charcoal:#211D19;
+    --walnut:#8B5A3C;
+    --sage:#748067;
+    --bone:#F2EEE6;
+    --line:#3A332C;
+    --font-display:'Fraunces', Georgia, serif;
+    --font-body:'Work Sans', 'Segoe UI', sans-serif;
+    --font-mono:'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Work+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body{
+    background:var(--bone);
+    color:var(--charcoal);
+    font-family:var(--font-body);
+    line-height:1.5;
+    overflow-x:hidden; /* the hero SVG kicks out a scrollbar on some viewports otherwise */
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  /* ============ NAV ============ */
+  header{
+    position:fixed;
+    top:0; left:0; right:0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:24px 48px;
+    z-index:100;
+    background:linear-gradient(to bottom, rgba(242,238,230,0.95), rgba(242,238,230,0));
+    backdrop-filter:blur(2px);
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:22px;
+    letter-spacing:0.02em;
+  }
+  .logo-mark{
+    width:34px;
+    height:34px;
+    flex-shrink:0;
+    border-radius:6px;
+  }
+  nav ul{ display:flex; gap:36px; list-style:none; }
+  nav a{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    font-weight:500;
+    opacity:0.75;
+    transition:opacity 0.25s;
+  }
+  nav a:hover{ opacity:1; }
+
+  /* ============ HERO ============ */
+  .hero{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    padding:0 48px;
+    position:relative;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:40px;
+    width:100%;
+    max-width:1280px;
+    margin:0 auto;
+    align-items:center;
+  }
+  .hero-eyebrow{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.12em;
+    color:var(--walnut);
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .hero-eyebrow::before{
+    content:'';
+    width:22px; height:1px;
+    background:var(--walnut);
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:400;
+    font-size:clamp(42px,6vw,74px);
+    line-height:1.02;
+    letter-spacing:-0.01em;
+  }
+  h1 em{
+    font-style:italic;
+    font-weight:300;
+    color:var(--walnut);
+  }
+  .hero p.lede{
+    margin-top:24px;
+    font-size:17px;
+    max-width:440px;
+    color:#4A433C;
+  }
+  .hero-actions{
+    margin-top:36px;
+    display:flex;
+    gap:16px;
+    align-items:center;
+  }
+  .btn{
+    display:inline-block;
+    padding:15px 30px;
+    font-size:13px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    font-weight:600;
+    border-radius:2px;
+    transition:transform 0.2s, background 0.2s;
+    cursor:pointer;
+    border:none;
+  }
+  .btn-primary{ background:var(--charcoal); color:var(--bone); }
+  .btn-primary:hover{ background:var(--walnut); transform:translateY(-2px); }
+  .btn-ghost{
+    color:var(--charcoal);
+    border-bottom:1px solid var(--charcoal);
+    padding:15px 4px;
+  }
+
+  /* little animated joinery drawing next to the hero copy */
+  .joinery{ position:relative; display:flex; justify-content:center; }
+  .joinery svg{ width:100%; max-width:420px; height:auto; }
+  .joint-line{
+    stroke:var(--charcoal);
+    stroke-width:1.3;
+    fill:none;
+    stroke-dasharray:1400;
+    stroke-dashoffset:1400;
+    animation:draw 2.4s ease forwards 0.3s;
+  }
+  .joint-fill{
+    fill:var(--walnut);
+    opacity:0;
+    animation:fadein 1s ease forwards 1.8s;
+  }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+  @keyframes fadein{ to{ opacity:0.85; } }
+  .joinery-caption{
+    position:absolute;
+    bottom:-34px;
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.06em;
+    color:#8A8177;
+    text-align:center;
+    width:100%;
+  }
+
+  /* ============ SHARED SECTION STYLES ============ */
+  section{ padding:120px 48px; }
+  .section-inner{ max-width:1280px; margin:0 auto; }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:56px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:24px;
+    gap:24px;
+  }
+  .section-head h2{
+    font-family:var(--font-display);
+    font-weight:400;
+    font-size:clamp(30px,4vw,44px);
+  }
+  .section-head p{
+    font-size:14px;
+    color:#6B635A;
+    max-width:280px;
+    text-align:right;
+  }
+
+  /* ============ COLLECTION GRID ============ */
+  .collection-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    background:var(--line); /* the gap shows through as hairlines between cards */
+  }
+  .piece{
+    background:var(--bone);
+    position:relative;
+    transition:background 0.3s;
+    overflow:hidden;
+  }
+  .piece:hover{ background:#fff; }
+  .piece-photo{
+    width:100%;
+    height:220px;
+    overflow:hidden;
+    background:#DCD5C7; /* fallback color while the image loads */
+  }
+  .piece-photo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    filter:saturate(0.92) contrast(1.02);
+    transition:transform 0.5s ease;
+  }
+  .piece:hover .piece-photo img{ transform:scale(1.04); }
+  .piece-body{ padding:28px 32px 32px; }
+  .piece-index{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--sage);
+    letter-spacing:0.05em;
+  }
+  .piece h3{
+    font-family:var(--font-display);
+    font-size:26px;
+    font-weight:500;
+    margin:14px 0 10px;
+  }
+  .piece p{
+    font-size:14px;
+    color:#5C554C;
+    margin-bottom:20px;
+  }
+  .spec-row{
+    display:flex;
+    justify-content:space-between;
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:#8A8177;
+    border-top:1px dashed #D8D0C3;
+    padding-top:12px;
+  }
+
+  /* ============ PROCESS ============ */
+  .process{ background:var(--charcoal); color:var(--bone); }
+  .process .section-head p{ color:#B8AFA3; }
+  .process .section-head{ border-bottom:1px solid #3A332C; }
+  .steps{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:32px;
+  }
+  .step-mark{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--walnut);
+    margin-bottom:16px;
+  }
+  .steps h4{
+    font-family:var(--font-display);
+    font-weight:500;
+    font-size:20px;
+    margin-bottom:10px;
+  }
+  .steps p{ font-size:14px; color:#B8AFA3; }
+
+  /* ============ CTA / INQUIRY FORM ============ */
+  .cta{ text-align:center; padding:140px 48px; }
+  .cta h2{
+    font-family:var(--font-display);
+    font-weight:400;
+    font-size:clamp(32px,5vw,56px);
+    max-width:700px;
+    margin:0 auto 32px;
+  }
+  .cta h2 em{ color:var(--walnut); font-style:italic; font-weight:300; }
+
+  form.inquiry{
+    display:flex;
+    justify-content:center;
+    gap:0;
+    max-width:460px;
+    margin:0 auto;
+    border-bottom:1px solid var(--charcoal);
+    padding-bottom:6px;
+  }
+  form.inquiry input{
+    flex:1;
+    border:none;
+    background:transparent;
+    font-size:15px;
+    font-family:var(--font-body);
+    padding:10px 4px;
+    outline:none;
+  }
+  form.inquiry button{
+    background:none;
+    border:none;
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    cursor:pointer;
+    color:var(--walnut);
+    font-weight:600;
+  }
+  .form-note{
+    margin-top:16px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:#8A8177;
+    min-height:16px; /* reserve space so the layout doesn't jump when the note appears */
+  }
+
+  footer{
+    padding:32px 48px;
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    color:#8A8177;
+    border-top:1px solid var(--line);
+  }
+
+  /* quick and dirty mobile pass — stacks everything to one column */
+  @media (max-width:900px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .collection-grid{ grid-template-columns:1fr; }
+    .steps{ grid-template-columns:repeat(2,1fr); }
+    header{ padding:20px 24px; }
+    nav ul{ display:none; } /* TODO: swap for a real mobile menu instead of just hiding it */
+    section{ padding:80px 24px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .joint-line, .joint-fill{ animation:none; stroke-dashoffset:0; opacity:0.85; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg class="logo-mark" viewBox="0 0 220 220" xmlns="
+      <rect x="4" y="4" width="212" height="212" rx="10" fill="#211D19"/>
+      <rect x="16" y="16" width="188" height="188" rx="4" fill="none" stroke="#3A332C" stroke-width="1"/>
+      <g fill="#8B5A3C">
+        <rect x="104" y="30" width="12" height="26"/>
+        <rect x="104" y="82" width="12" height="26"/>
+        <rect x="104" y="134" width="12" height="26"/>
+      </g>
+      <g fill="none" stroke="#F2EEE6" stroke-width="1" stroke-dasharray="3 4" opacity="0.5">
+        <line x1="104" y1="30" x2="104" y2="186"/>
+        <line x1="116" y1="30" x2="116" y2="186"/>
+      </g>
+      <text x="60" y="140" text-anchor="middle" fill="#F2EEE6" font-family="Georgia, 'Times New Roman', serif" font-size="92" font-weight="600" letter-spacing="-2">N</text>
+      <text x="160" y="140" text-anchor="middle" fill="#F2EEE6" font-family="Georgia, 'Times New Roman', serif" font-size="92" font-weight="600" letter-spacing="-2">F</text>
+    </svg>
+    <span>NF Enterpriser</span>
+  </div>
+  <nav>
+    <ul>
+      <li><a href="#collection">Collection</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#inquire">Inquire</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="hero-eyebrow">Est. workshop, solid wood only</div>
+      <h1>Furniture that<br>shows its <em>joinery</em>,<br>not its logo.</h1>
+      <p class="lede">NF Enterpriser builds tables, chairs, and casework the old way — cut, fit, and glued by hand — so the piece you buy is the last one you'll need to.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="document.getElementById('inquire').scrollIntoView({behavior:'smooth'})">Request the catalog</button>
+        <a class="btn-ghost" href="#collection">See the collection</a>
+      </div>
+    </div>
+    <div class="joinery">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <!-- hand-cut dovetail, drawn as a single path so the stroke animation reads as one continuous cut -->
+        <path class="joint-line" d="M60 120 L60 300 L180 300 L180 260 L140 260 L140 220 L180 220 L180 180 L140 180 L140 140 L180 140 L180 120 Z"/>
+        <path class="joint-line" d="M180 120 L340 120 L340 300 L180 300"/>
+        <path class="joint-fill" d="M60 120 L60 300 L180 300 L180 260 L140 260 L140 220 L180 220 L180 180 L140 180 L140 140 L180 140 L180 120 Z"/>
+        <path class="joint-line" d="M180 140 L200 140 M180 180 L200 180 M180 220 L200 220 M180 260 L200 260" stroke-dasharray="6 6"/>
+      </svg>
+      <div class="joinery-caption">HAND-CUT DOVETAIL — DRAWER JOINT, 1:1</div>
+    </div>
+  </div>
+</section>
+
+<section id="collection">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2>The current collection</h2>
+      <p>Six pieces, each cut from a single log run so the grain matches end to end.</p>
+    </div>
+    <div class="collection-grid">
+      <div class="piece">
+        <div class="piece-photo"><img src="images/img1.jpg" alt="Walnut waterfall-edge dining table" loading="lazy"></div>
+        <div class="piece-body">
+          <div class="piece-index">01 — TABLE</div>
+          <h3>Ferry Dining Table</h3>
+          <p>Waterfall-edge walnut top on a splayed oak base. Seats eight.</p>
+          <div class="spec-row"><span>96 × 40 × 30 in</span><span>$4,200</span></div>
+        </div>
+      </div>
+      <div class="piece">
+        <div class="piece-photo"><img src="images/img2.jpg" alt="Steam-bent ash side chair with rush seat" loading="lazy"></div>
+        <div class="piece-body">
+          <div class="piece-index">02 — CHAIR</div>
+          <h3>Kesa Side Chair</h3>
+          <p>Steam-bent ash frame, hand-woven rush seat, no fasteners visible.</p>
+          <div class="spec-row"><span>18 × 20 × 33 in</span><span>$690</span></div>
+        </div>
+      </div>
+      <div class="piece">
+        <div class="piece-photo"><img src="images/img3.jpg" alt="Solid wood cabinet with through-tenon joinery" loading="lazy"></div>
+        <div class="piece-body">
+          <div class="piece-index">03 — CASEWORK</div>
+          <h3>Jiskender Cabinet</h3>
+          <p>Through-tenon frame, hand-rubbed oil finish, adjustable shelving.</p>
+          <div class="spec-row"><span>60 × 18 × 72 in</span><span>$3,150</span></div>
+        </div>
+      </div>
+      <div class="piece">
+        <div class="piece-photo"><img src="images/img4.jpg" alt="Live-edge wood bench with wedged tenon legs" loading="lazy"></div>
+        <div class="piece-body">
+          <div class="piece-index">04 — BENCH</div>
+          <h3>Lowland Bench</h3>
+          <p>Single-slab seat, tapered wedged-tenon legs.</p>
+          <div class="spec-row"><span>54 × 16 × 18 in</span><span>$980</span></div>
+        </div>
+      </div>
+      <div class="piece">
+        <div class="piece-photo"><img src="images/img5.jpg" alt="Wood desk with live-edge front rail" loading="lazy"></div>
+        <div class="piece-body">
+          <div class="piece-index">05 — DESK</div>
+          <h3>Corner Post Desk</h3>
+          <p>Cable-managed leg posts, live-edge front rail.</p>
+          <div class="spec-row"><span>60 × 28 × 30 in</span><span>$2,400</span></div>
+        </div>
+      </div>
+      <div class="piece">
+        <div class="piece-photo"><img src="images/img6.jpg" alt="Tall wood ladder shelving unit" loading="lazy"></div>
+        <div class="piece-body">
+          <div class="piece-index">06 — SHELVING</div>
+          <h3>NF Enterpriser Ladder Shelf</h3>
+          <p>Five-tier open frame, floor-to-ceiling adjustable.</p>
+          <div class="spec-row"><span>30 × 12 × 84 in</span><span>$1,150</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="process" id="process">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2>How a piece gets made</h2>
+      <p>Four stages. No shortcuts, no veneer, no press-board.</p>
+    </div>
+    <div class="steps">
+      <div>
+        <div class="step-mark">STAGE 01</div>
+        <h4>Select the log</h4>
+        <p>We buy whole logs and mill them ourselves so grain and moisture content are known, not guessed.</p>
+      </div>
+      <div>
+        <div class="step-mark">STAGE 02</div>
+        <h4>Cut the joinery</h4>
+        <p>Dovetails, mortises, and tenons are laid out and cut by hand — the marks stay visible on purpose.</p>
+      </div>
+      <div>
+        <div class="step-mark">STAGE 03</div>
+        <h4>Fit and glue</h4>
+        <p>Dry-fit twice, glue once. A joint that needs clamps to close was cut wrong.</p>
+      </div>
+      <div>
+        <div class="step-mark">STAGE 04</div>
+        <h4>Finish and deliver</h4>
+        <p>Hand-rubbed oil, no film finish. Delivered assembled, not flat-packed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="inquire">
+  <h2>Tell us the room, <em>we'll build the piece.</em></h2>
+  <form class="inquiry" id="inquiryForm">
+    <input type="email" placeholder="you@email.com" required id="emailInput">
+    <button type="submit" id="inquirySubmit">Send catalog →</button>
+  </form>
+  <div class="form-note" id="formNote"></div>
+</section>
+
+<!-- hidden admin panel, only shows up after clicking the footer text a few times -->
+<section id="admin" class="admin-section" style="display:none;">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2>Inquiries</h2>
+      <p id="adminCount">Loading…</p>
+    </div>
+    <div id="adminList" class="admin-list"></div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 NF Enterpriser — cut by hand, one shop at a time.</span>
+  <span id="adminToggle" style="cursor:default;">Workshop visits by appointment</span>
+</footer>
+
+<style>
+  .admin-list{ display:flex; flex-direction:column; gap:1px; background:var(--line); }
+  .admin-row{ background:var(--bone); padding:14px 20px; display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:13px; }
+  .admin-row span:last-child{ color:#8A8177; }
+  .admin-empty{ font-family:var(--font-mono); font-size:13px; color:#8A8177; padding:20px 0; }
+</style>
+
+<script>
+  // ---- inquiry form: writes each submission to shared storage ----
+  const inquiryForm = document.getElementById('inquiryForm');
+  const emailInput = document.getElementById('emailInput');
+  const formNote = document.getElementById('formNote');
+  const submitBtn = document.getElementById('inquirySubmit');
+
+  inquiryForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const email = emailInput.value.trim();
+    if (!email) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+    formNote.textContent = '';
+
+    try {
+      // timestamp + random suffix keeps keys unique even if two people submit at once
+      const key = 'inquiry:' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      const record = { email: email, submittedAt: new Date().toISOString() };
+      const result = await window.storage.set(key, JSON.stringify(record), true);
+
+      if (result) {
+        formNote.textContent = 'Catalog on its way to ' + email + '.';
+        emailInput.value = '';
+      } else {
+        formNote.textContent = "Couldn't save that just now — please try again.";
+      }
+    } catch (err) {
+      console.error('Storage error:', err);
+      formNote.textContent = "Couldn't save that just now — please try again.";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Send catalog →';
+    }
+  });
+
+  // ---- quiet admin view: click the footer note 5x to reveal the inquiry list ----
+  let adminClicks = 0;
+  document.getElementById('adminToggle').addEventListener('click', async function () {
+    adminClicks++;
+    if (adminClicks < 5) return;
+    adminClicks = 0;
+
+    const adminSection = document.getElementById('admin');
+    const adminList = document.getElementById('adminList');
+    const adminCount = document.getElementById('adminCount');
+    adminSection.style.display = 'block';
+    adminSection.scrollIntoView({ behavior: 'smooth' });
+    adminList.innerHTML = '';
+    adminCount.textContent = 'Loading…';
+
+    try {
+      const listResult = await window.storage.list('inquiry:', true);
+      const keys = (listResult && listResult.keys) ? listResult.keys : [];
+
+      if (keys.length === 0) {
+        adminCount.textContent = '0 inquiries so far.';
+        adminList.innerHTML = '<div class="admin-empty">No inquiries yet.</div>';
+        return;
+      }
+
+      // pull every record individually — fine at this scale, would batch if this list got big
+      const records = [];
+      for (const k of keys) {
+        try {
+          const r = await window.storage.get(k, true);
+          if (r && r.value) records.push(JSON.parse(r.value));
+        } catch (innerErr) {
+          console.error('Failed to read', k, innerErr);
+        }
+      }
+
+      records.sort(function (a, b) { return new Date(b.submittedAt) - new Date(a.submittedAt); });
+      adminCount.textContent = records.length + ' inquiries so far.';
+
+      records.forEach(function (r) {
+        const row = document.createElement('div');
+        row.className = 'admin-row';
+        const date = new Date(r.submittedAt);
+        row.innerHTML = '<span>' + r.email + '</span><span>' + date.toLocaleString() + '</span>';
+        adminList.appendChild(row);
+      });
+    } catch (err) {
+      console.error('Storage list error:', err);
+      adminCount.textContent = "Couldn't load inquiries.";
+    }
+  });
+</script>
+
+</body>
+</html>
